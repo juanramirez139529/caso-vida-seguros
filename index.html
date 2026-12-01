@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caso de negocio · Vida que rinde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobria y numérica, como la mesa de gráficos de un diario financiero.
+   IDEA: el modelo de negocio como hoja de cálculo viva: supuestos a la izquierda, resultado a la derecha.
+   PICTURE: la cascada de comisiones del año 1 que pasa la meta; al final, las cosechas de pólizas.
+   COLOUR and TYPE: identidad del deck: blanco/negro, acento #6168DB, lavanda; Inter.
+   LAYOUT: de lo macro a lo micro: resultado, embudo, prima y pago, acumulado mes a mes, cosechas, supuestos. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0f);--ink:light-dark(#0b0b12,#f4f4f7);--mut:light-dark(#5b5b6b,#a3a3b2);--line:light-dark(#e3e3ea,#26262f);--card:light-dark(#f6f6f9,#14141a);--acc:#6168DB;--acc2:#8a90e8;--lav:light-dark(#E8E2FB,#262046);--lavink:light-dark(#1b1640,#e8e2fb);--base:light-dark(#b9b9c6,#4a4a57);--base2:light-dark(#d5d5de,#3a3a45);--bad:light-dark(#c0263b,#ff6b81);--inp:light-dark(#2f45ff,#9fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(30px,3.6vw,46px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h3.sub{font-size:18px;margin:22px 0 4px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:74ch}
+.wrap{display:grid;grid-template-columns:340px minmax(0,1fr);max-width:1440px;margin:0 auto}
+aside{order:-1;border-right:1px solid var(--line);padding:24px 22px 40px;position:sticky;top:0;height:100vh;overflow-y:auto}
+main{padding:28px clamp(16px,3vw,44px) 60px}
+.band{padding:30px 0;border-top:1px solid var(--line)}
+.band:first-child{border-top:0;padding-top:0}
+.tag{font-size:13px;color:var(--mut);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+.kpis{grid-template-columns:1.3fr 1fr 1fr 1fr!important}
+.k{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.k .lb{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k b{display:block;font-size:clamp(24px,2.3vw,33px);line-height:1.05;font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin-top:6px}
+.k .sb{font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:auto}
+.mini{height:6px;border-radius:3px;background:var(--line);display:flex;overflow:visible;margin:6px 0 2px}.mini i{display:block;height:100%}.mini i:first-child{border-radius:3px 0 0 3px}.mini i:last-of-type{border-radius:0 3px 3px 0}
+.k.acc{background:var(--acc);color:#fff}.k.acc .lb,.k.acc .sb{color:#e8e2fb}.k.acc .mini{background:rgba(255,255,255,.2)}
+.fig{position:relative;min-height:360px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fun{display:grid;gap:8px;margin-top:10px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:center}
+.fb{height:52px;border-radius:10px;background:var(--acc);display:flex;align-items:center;padding:0 16px;color:#fff;font-weight:800;font-size:22px;white-space:nowrap;margin:0 auto}
+.fr.g .fb{background:var(--base);color:var(--ink)}
+.fl b{display:block;font-size:15px}.fl span{font-size:13px;color:var(--mut);line-height:1.35;display:block}.fl em{font-style:normal;font-weight:700;color:var(--acc)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.split div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.split b{font-size:22px;font-weight:800}.split span{display:block;font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-bottom:0}
+.note{background:var(--lav);color:var(--lavink);border-radius:16px;padding:16px 18px;font-size:15px;margin-top:14px}
+.scroll{overflow-x:auto}
+.coh{font-size:12px;min-width:900px}.coh td,.coh th{padding:6px 5px}.coh td.c{text-align:right;font-variant-numeric:tabular-nums}
+.coh td.z{color:var(--line)}
+#tMonths{font-size:13px;min-width:900px}#tMonths td,#tMonths th{padding:6px 8px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+aside h3{font-size:15px;margin:22px 0 8px;font-weight:700}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.f .u{position:relative}
+input[type=number]{width:100%;font:500 16px Inter,sans-serif;padding:8px 40px 8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--inp);text-align:right;min-height:40px}
+.f .u em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--mut);pointer-events:none}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{font:600 14px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;width:100%;margin-top:18px}
+.warn{color:var(--bad);font-size:13px;font-weight:600;min-height:18px}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.4;margin:2px 0 6px}
+ul.src{padding-left:18px;margin:8px 0;color:var(--mut);font-size:14px}ul.src li{margin:5px 0}ul.src b{color:var(--ink)}
+footer{color:var(--mut);font-size:13px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-top:1px solid var(--line);order:2}main{order:1}}
+@media(max-width:600px){table{font-size:13px}.fig{min-height:300px}.fr{grid-template-columns:1fr;gap:4px}.fb{font-size:18px;height:44px}.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+<section class="band">
+  <div class="tag">RappiPay · Seguro de vida que rinde · Modelo de negocio</div>
+  <h1 id="title">—</h1>
+  <p class="lead" id="sub"></p>
+  <div class="kpis">
+    <div class="k acc"><span class="lb">Comisiones del año 1</span><b id="kTot">—</b><div class="mini"><i id="mTot1" style="background:rgba(255,255,255,.45)"></i><i id="mTot2" style="background:#fff"></i></div><span class="sb" id="kTotS"></span></div>
+    <div class="k"><span class="lb">Seguro de vida en el año</span><b id="kVida">—</b><span class="sb" id="kVidaS"></span></div>
+    <div class="k"><span class="lb">Pólizas activas al mes 12</span><b id="kPol">—</b><span class="sb" id="kPolS"></span></div>
+    <div class="k"><span class="lb">Peso del seguro de vida</span><b id="kVD">—</b><div class="mini" style="position:relative"><i id="mD1" style="background:var(--acc)"></i></div><span class="sb">De las comisiones del año 1</span></div>
+  </div>
+  <div class="fig" id="wfWrap" style="min-height:400px"><svg id="wf" role="img" aria-label="De las comisiones de hoy a las del año 1 frente a la meta"></svg></div>
+  <p class="hint" style="margin-top:8px">Comisiones que entran en los 12 meses del año 1. La línea punteada es la meta.</p>
+</section>
+
+<section class="band">
+  <h2>Embudo mensual del seguro de vida</h2>
+  <p class="lead" id="funLead"></p>
+  <div class="fun" id="fun"></div>
+  <div class="split" id="split"></div>
+</section>
+
+<section class="band">
+  <h2>Prima media, forma de pago y comisión por póliza</h2>
+  <p class="lead">El cliente elige entre cuatro valores asegurados; ninguno viene marcado. La prima media pondera la prima de cada valor por su participación en la venta: de cada 100 pólizas vendidas, cuántas son de cada valor.</p>
+  <div class="scroll"><table id="tMix" style="min-width:520px"></table></div>
+  <div class="scroll"><table id="tPay" style="min-width:520px;margin-top:18px"></table></div>
+</section>
+
+<section class="band">
+  <h2>Cómo se acumulan las comisiones en el año</h2>
+  <p class="lead">Los meses 1 a 3 se construye el producto y la venta arranca en el mes 4. Cada mes entra la comisión del negocio actual, la de las pólizas mensuales vivas y la de las anuales que se venden ese mes.</p>
+  <div class="fig" id="figWrap"><svg id="chart" role="img" aria-label="Comisiones acumuladas por mes frente a la meta"></svg></div>
+  <div class="legend"><span><i style="background:var(--base)"></i>Negocio actual</span><span><i style="background:var(--acc)"></i>Vida · pago mensual</span><span><i style="background:var(--acc2)"></i>Vida · pago anual</span><span><i style="border:2px dashed var(--ink)"></i>Meta</span></div>
+</section>
+
+<section class="band">
+  <h2>Cosechas de pólizas de vida</h2>
+  <p class="lead">Cada fila es un mes de venta y las columnas muestran cuántas pólizas siguen activas cada mes, después de las cancelaciones. Hay dos mundos: el pago mensual cobra comisión cada mes mientras la póliza siga viva; el pago anual la cobra completa al vender y la devuelve si el cliente cancela dentro del año.</p>
+  <h3 class="sub">Pago mensual</h3>
+  <div class="scroll"><table class="coh" id="tCohM"></table></div>
+  <h3 class="sub">Pago anual</h3>
+  <div class="scroll"><table class="coh" id="tCohA"></table></div>
+  <div class="note" id="cohNote"></div>
+</section>
+
+<section class="band">
+  <details><summary>Detalle mes a mes</summary>
+  <div class="scroll"><table id="tMonths"></table></div></details>
+</section>
+
+<section class="band">
+  <h2>Supuestos y fuentes</h2>
+  <ul class="src">
+    <li><b>Del caso (data room, oct-2026, datos ficticios):</b> comisiones de hoy ~$2.080 MM; 260.000 clientes pagan en Rappi cada mes; en la sección Seguros compra el 17,2% de quienes inician la contratación; los voluntarios pagan entre 30% y 35% de comisión.</li>
+    <li><b>Negocio actual (+9,87%):</b> los seguros que ya se venden crecen 9,87% en el año, lo que suma ~$205 MM. Se reparte igual en los 12 meses.</li>
+    <li><b>Clientes:</b> RappiPay supera los 700.000 clientes y suma entre 30.000 y 35.000 nuevos al mes (Valora Analitik, 2026); el modelo no cuenta ese crecimiento. Usan la app de forma recurrente: 50% (piso conocido 37% con los 260.000 que pagan en Rappi; los bancos digitales maduros llegan a ~83%, Nubank 2026).</li>
+    <li><b>Embudo:</b> la oferta aparece al ahorrar (Bóvedas y Bolsillos), en movimientos, en la sección Seguros, por push y por WhatsApp con autorización. Compran el 10% de quienes inician, por debajo del 17,2% de hoy porque la oferta llega a muchos más clientes.</li>
+    <li><b>Pago anual:</b> el cliente paga 11 meses y recibe 12. La comisión se reconoce al vender y se devuelve completa si cancela dentro del año. Cancela menos que el pago mensual (20% frente a 33% en el primer año).</li>
+    <li><b>Tarifa:</b> 0,042233333% del valor asegurado al mes (~$422 por millón). De referencia e ilustrativa: se cotiza con SBS.</li>
+    <li><b>Fuera del modelo:</b> la R2 (oferta según las compras en Rappi y valor asegurado personalizable), los clientes nuevos y la renovación del año 2.</li>
+  </ul>
+</section>
+<footer>Seguro de vida que rinde · Modelo de negocio · Diciembre de 2026. Las cifras se recalculan en tu navegador con los supuestos del panel; los datos del caso son ficticios.</footer>
+</main>
+
+<aside aria-label="Supuestos editables">
+  <div class="tag">Supuestos del modelo (editables)</div>
+  <h3>Meta y negocio actual</h3><div id="g1"></div>
+  <h3>Embudo mensual del seguro de vida</h3><p class="hint">Cada % es sobre el escalón anterior; la oferta se muestra a quien aún no tiene el seguro</p><div id="g2"></div>
+  <h3>Producto</h3><div id="g3"></div>
+  <h3>Mezcla de venta por valor asegurado</h3><p class="hint">De cada 100 pólizas vendidas, cuántas son de cada valor</p><div id="g4"></div><div class="warn" id="mixWarn"></div>
+  <h3>Forma de pago y permanencia</h3><div id="g5"></div>
+  <button class="btn" id="reset">Volver a los supuestos base</button>
+</aside>
+</div>
+
+<script>
+{
+const D={meta:5000,base:2080,gb:9.87,clients:700000,act:50,ven:70,ini:10,comp:10,tarifa:422.33333,comm:30,mix:[20,30,30,20],amt:[50,100,200,300],share:30,paid:11,churnM:33,churnA:20,start:4};
+let P=JSON.parse(JSON.stringify(D));
+const nf=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
+const n0=v=>nf.format(Math.round(v)), mm=v=>'$'+n0(v)+' MM', cop=v=>'$'+n0(v);
+const pc=(v,d=1)=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:d}).format(v)+'%';
+const $=id=>document.getElementById(id);
+const F=[['g1','meta','Meta de comisiones del año 1','$MM'],['g1','base','Comisiones del negocio actual hoy','$MM'],['g1','gb','Crecimiento del negocio actual','%'],
+ ['g2','clients','Clientes de RappiPay',''],['g2','act','Usan la app de forma recurrente en el mes','%'],['g2','ven','Ven la oferta','%'],['g2','ini','Inician la contratación','%'],['g2','comp','Compran','%'],
+ ['g3','tarifa','Tarifa por millón asegurado al mes','$'],['g3','comm','Comisión sobre la prima','%'],
+ ['g5','share','Venta con pago anual','%'],['g5','paid','Meses que paga el anual de los 12','mes'],['g5','churnM','Cancelación pago mensual (primer año)','%'],['g5','churnA','Cancelación pago anual (primer año)','%'],['g5','start','Mes en que empieza la venta','mes']];
+function field(g,k,l,u,i){const id=k+(i??''),v=i==null?P[k]:P[k][i];$(g).insertAdjacentHTML('beforeend',`<div class="f"><label for="${id}">${l}</label><div class="u"><input type="number" id="${id}" data-k="${k}" ${i!=null?`data-i="${i}"`:''} value="${v}" step="any" inputmode="decimal"><em>${u}</em></div></div>`)}
+F.forEach(f=>field(...f));D.amt.forEach((a,i)=>field('g4','mix','$'+a+' MM','%',i));
+const mrate=y=>1-Math.pow(1-Math.min(y,99.9)/100,1/12);
+function run(p){const pm=p.amt.reduce((s,a,i)=>s+a*p.tarifa*p.mix[i]/100,0),cm=pm*p.comm/100,ann=pm*p.paid*p.comm/100,chm=mrate(p.churnM),cha=mrate(p.churnA),sh=p.share/100,rate=p.ven/100*p.ini/100*p.comp/100,elig=p.clients*p.act/100;
+ let stm=0;const coA=[],rows=[];let acc=0;
+ for(let m=1;m<=12;m++){const cm_=stm*chm;let alive=0,ca=0;coA.forEach(c=>{alive+=c.n;const x=c.n*cha;ca+=x;c.n-=x});
+  const pool=Math.max(elig-(stm-cm_)-(alive-ca),0),v=m>=p.start?pool*rate:0;stm=stm-cm_+v*(1-sh);coA.push({m,n:v*sh});
+  const sta=coA.reduce((s,c)=>s+c.n,0),biz=p.base*(1+p.gb/100)/12,vm=stm*cm/1e6,vaUp=v*sh*ann/1e6,claw=ca*ann/1e6,va=vaUp-claw,tot=biz+vm+va;acc+=tot;
+  rows.push({m,pool,v,vM:v*(1-sh),vA:v*sh,cancM:cm_,cancA:ca,stm,sta,biz,vm,vaUp,claw,va,tot,acc})}
+ return {rows,pm,cm,ann,chm,cha,sh}}
+const S=(R,k)=>R.rows.reduce((s,r)=>s+r[k],0);
+function drawWF(R){const s=$('wf'),W=s.clientWidth,H=s.clientHeight;if(!W||!R)return;const nar=W<620;
+ const bzY=S(R,'biz'),vmY=S(R,'vm'),vaY=S(R,'va'),hoy=P.base,tot=bzY+vmY+vaY;
+ const gr=Math.round(bzY-hoy),vi=Math.round(vmY)+Math.round(vaY);
+ const steps=[['Comisiones de hoy',0,hoy,'var(--base)',mm(hoy),['Comisiones','de hoy']],['Incremental del negocio actual',hoy,hoy+gr,'var(--base2)','+'+mm(gr),['Incremental del','negocio actual']],['Seguro de vida',hoy+gr,hoy+gr+vi,'#8a90e8','+'+mm(vi),['Seguro','de vida']],['Total año 1',0,hoy+gr+vi,'var(--acc)',mm(hoy+gr+vi),['Total','año 1']]];
+ const T=44,B=52,L=8,Rr=8,max=Math.max(tot,P.meta)*1.12,y=v=>T+(1-v/max)*(H-T-B),slot=(W-L-Rr)/steps.length,bw=Math.min(nar?56:130,slot*.6);let o=`<line x1="${L}" x2="${W-Rr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+ steps.forEach((b,i)=>{const cx=L+slot*i+slot/2,x0=cx-bw/2,top=y(Math.max(b[1],b[2])),h=Math.max(Math.abs(y(b[1])-y(b[2])),3);
+  o+=`<rect x="${x0}" y="${top}" width="${bw}" height="${h}" rx="8" fill="${b[3]}"/>`;
+  if(i<steps.length-1){const nx=L+slot*(i+1)+slot/2-bw/2;o+=`<line x1="${x0+bw}" x2="${nx}" y1="${y(b[2])}" y2="${y(b[2])}" stroke="var(--mut)" stroke-dasharray="3 3"/>`}
+  o+=`<text x="${cx}" y="${top-10}" text-anchor="middle" font-size="${nar?11:18}" font-weight="800" fill="var(--ink)">${nar?b[4].replace(' MM',''):b[4]}</text>`;
+  b[5].forEach((ln,j)=>o+=`<text x="${cx}" y="${y(0)+20+j*16}" text-anchor="middle" font-size="${nar?10:13}" fill="var(--mut)">${ln}</text>`)});
+ const ym=y(P.meta);o+=`<line x1="${L}" x2="${W-Rr}" y1="${ym}" y2="${ym}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/><text x="${L+4}" y="${ym-8}" font-size="13" font-weight="600" fill="var(--ink)">Meta ${mm(P.meta)}</text>`;
+ s.innerHTML=o}
+function drawCurve(R){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!R)return;const rows=R.rows,nar=W<520,L=nar?40:58,Rr=12,T=18,B=32;
+ let cb=0,cm=0,ca=0;const pts=rows.map(r=>{cb+=r.biz;cm+=r.vm;ca+=r.va;return {m:r.m,b:cb,bm:cb+cm,t:cb+cm+ca}});
+ const max=Math.max(P.meta,pts[11].t)*1.12,x=m=>L+(m-1)/11*(W-L-Rr),y=v=>T+(1-v/max)*(H-T-B);let o='';const st=max>6000?2000:1000;
+ for(let v=0;v<=max;v+=st)o+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${nar?n0(v/1000)+'k':n0(v)}</text>`;
+ const area=(f0,f1,col)=>{let d=`M${x(1)},${y(f0(pts[0]))}`;pts.forEach(p=>d+=`L${x(p.m)},${y(f1(p))}`);for(let i=pts.length-1;i>=0;i--)d+=`L${x(pts[i].m)},${y(f0(pts[i]))}`;return `<path d="${d}Z" fill="${col}"/>`};
+ o+=area(()=>0,p=>p.b,'var(--base)')+area(p=>p.b,p=>p.bm,'var(--acc)')+area(p=>p.bm,p=>p.t,'var(--acc2)');
+ o+=`<line x1="${L}" x2="${W-Rr}" y1="${y(P.meta)}" y2="${y(P.meta)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/><text x="${L+8}" y="${y(P.meta)-8}" font-size="13" font-weight="600" fill="var(--ink)">Meta ${mm(P.meta)}</text>`;
+ const p12=pts[11];o+=`<circle cx="${x(12)}" cy="${y(p12.t)}" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/><text x="${x(12)-12}" y="${y(p12.t)-14}" text-anchor="end" font-size="15" font-weight="800" fill="var(--ink)">Año 1: ${mm(p12.t)}</text>`;
+ pts.forEach(p=>{if(!nar||p.m%3===0||p.m===1)o+=`<text x="${x(p.m)}" y="${H-B+20}" text-anchor="middle" font-size="12" fill="var(--mut)">${p.m===1?'Mes 1':p.m}</text>`});
+ s.innerHTML=o}
+function cohort(R,kind){const rows=R.rows,ch=kind==='M'?R.chm:R.cha,first=rows.find(r=>r.v>0.5);const f0=first?first.m:13;
+ const mx=Math.max(1,...rows.map(r=>kind==='M'?r.vM:r.vA));const colT=Array(12).fill(0);let tV=0,tA=0,t1=0,t2=0,t3=0;
+ let h=`<thead><tr><th>Mes de venta</th><th class="n">Vendidas</th>${rows.map(r=>`<th class="n">M${r.m}</th>`).join('')}<th class="n">Activas M12</th>${kind==='M'?'<th class="n">Comisión en el año</th>':'<th class="n">Cobrada</th><th class="n">Devuelta</th><th class="n">Neta</th>'}</tr></thead><tbody>`;
+ rows.forEach(c=>{const n0v=kind==='M'?c.vM:c.vA;
+  if(c.m<f0){h+=`<tr style="color:var(--mut)"><td style="line-height:1.2">Mes ${c.m}<br><span style="font-size:11px">construcción</span></td><td class="n">0</td>${rows.map((_,k)=>`<td class="c" style="${k+1===c.m?'background:var(--card);font-style:italic':''}">${k+1===c.m?'0':'·'}</td>`).join('')}<td class="n">—</td>${kind==='M'?'<td class="n">—</td>':'<td class="n">—</td><td class="n">—</td><td class="n">—</td>'}</tr>`;return}
+  let cells='',com=0;for(let m=1;m<=12;m++){if(m<c.m){cells+=`<td class="c z">·</td>`;continue}const a=n0v*Math.pow(1-ch,m-c.m);colT[m-1]+=a;if(kind==='M')com+=a*R.cm;const op=.12+.55*a/mx;cells+=`<td class="c" style="background:color-mix(in srgb,${kind==='M'?'var(--acc)':'var(--acc2)'} ${Math.round(op*100)}%,transparent);color:${op>.45?'#fff':'var(--ink)'}">${n0(a)}</td>`}
+  const a12=n0v*Math.pow(1-ch,12-c.m);tV+=n0v;tA+=a12;
+  if(kind==='M'){t1+=com/1e6;h+=`<tr><td style="white-space:nowrap">Mes ${c.m}</td><td class="n">${n0(n0v)}</td>${cells}<td class="n"><b>${n0(a12)}</b></td><td class="n">${mm(com/1e6)}</td></tr>`}
+  else{const up=n0v*R.ann/1e6,dev=(n0v-a12)*R.ann/1e6;t1+=up;t2+=dev;t3+=up-dev;h+=`<tr><td style="white-space:nowrap">Mes ${c.m}</td><td class="n">${n0(n0v)}</td>${cells}<td class="n"><b>${n0(a12)}</b></td><td class="n">${mm(up)}</td><td class="n">−${mm(dev)}</td><td class="n">${mm(up-dev)}</td></tr>`}});
+ h+=`<tr class="tot"><td>Total</td><td class="n">${n0(tV)}</td>${colT.map(v=>`<td class="c">${v>0.5?n0(v):'·'}</td>`).join('')}<td class="n">${n0(tA)}</td>${kind==='M'?`<td class="n">${mm(t1)}</td>`:`<td class="n">${mm(t1)}</td><td class="n">−${mm(t2)}</td><td class="n">${mm(t3)}</td>`}</tr></tbody>`;
+ return {h,tV,tA,t1,t2,t3}}
+let lastR=null;
+function render(){const R=run(P),rows=R.rows,r12=rows[11],ms=P.mix.reduce((a,b)=>a+b,0);lastR=R;
+ $('mixWarn').textContent=Math.abs(ms-100)>0.01?`La mezcla de venta suma ${pc(ms)}: debe sumar 100%.`:'';
+ const tot=r12.acc,gap=tot-P.meta,vida=Math.round(S(R,'vm'))+Math.round(S(R,'va')),bzY=S(R,'biz'),cross=rows.find(r=>r.acc>=P.meta);
+ $('title').textContent=gap>=0?`Con el seguro de vida, el año 1 cierra en ~${mm(tot)}`:`Con el seguro de vida, el año 1 cierra en ~${mm(tot)}: faltan ${mm(-gap)}`;
+ $('sub').textContent=`El negocio actual aporta ${mm(bzY)} y el seguro de vida ${mm(vida)}. La venta empieza en el mes ${P.start} (meses 1 a 3: construcción) y ${cross?`la meta de ${mm(P.meta)} se alcanza en el mes ${cross.m}.`:'la meta no se alcanza en el año.'}`;
+ $('kTot').textContent=mm(tot);{const b=P.base,sc=Math.max(tot,P.meta);$('mTot1').style.width=(b/sc*100)+'%';$('mTot2').style.width=((tot-b)/sc*100)+'%';$('kTotS').textContent=`Hoy ${mm(b)} · nuevo ${mm(tot-b)}`}
+ $('mD1').style.width=(vida/tot*100)+'%';
+ $('kVida').textContent=mm(vida);$('kVidaS').textContent=`Mensual ${'$'+n0(S(R,'vm'))} · anual ${'$'+n0(S(R,'va'))}`;
+ $('kPol').textContent=n0(r12.stm+r12.sta);$('kPolS').textContent=`Mensual ${n0(r12.stm)} · anual ${n0(r12.sta)}`;
+ $('kVD').textContent=pc(vida/tot*100,0);
+ const rf=rows[Math.min(Math.max(P.start,1),12)-1],ven=rf.pool*P.ven/100,ini=ven*P.ini/100,comp=ini*P.comp/100;
+ $('funLead').textContent=`Así se ve el primer mes de venta (mes ${P.start}). Cada mes la oferta se muestra solo a quien todavía no tiene el seguro, así que el embudo se achica un poco con el tiempo.`;
+ const st=[[P.clients,'Clientes de RappiPay','La base total de clientes',1],[P.clients*P.act/100,'Usan la app de forma recurrente en el mes',`<em>${pc(P.act)}</em> de los clientes: a ellos les hablamos`,1],[ven,'Ven la oferta',`<em>${pc(P.ven)}</em>: al ahorrar, en movimientos, en Seguros, por push o WhatsApp`,0],[ini,'Inician la contratación',`<em>${pc(P.ini)}</em> de quienes ven la oferta`,0],[comp,'Compran',`<em>${pc(P.comp)}</em> de quienes inician: menos que el 17,2% de hoy en la sección Seguros, porque la oferta le llega a muchos más clientes`,0]];
+ const mx=Math.sqrt(st[0][0]);$('fun').innerHTML=st.map(([v,t,d,g])=>`<div class="fr${g?' g':''}"><div class="fb" style="width:${Math.max(Math.sqrt(v)/mx*100,22)}%">${n0(v)}</div><div class="fl"><b>${t}</b><span>${d}</span></div></div>`).join('');
+ $('split').innerHTML=`<div><span>Pagan mes a mes (${pc(100-P.share,0)})</span><b>${n0(comp*(1-R.sh))}</b><span>pólizas al mes · cancelación ${pc(P.churnM,0)} en el primer año</span></div><div><span>Pagan el año completo (${pc(P.share,0)})</span><b>${n0(comp*R.sh)}</b><span>pólizas al mes · cancelación ${pc(P.churnA,0)} en el primer año</span></div>`;
+ $('tMix').innerHTML=`<thead><tr><th>Valor asegurado</th><th class="n">Prima al mes</th><th class="n">% de la venta</th><th class="n">Aporte a la prima media</th></tr></thead><tbody>`+P.amt.map((a,i)=>`<tr><td>$${a} MM</td><td class="n">${cop(a*P.tarifa)}</td><td class="n">${pc(P.mix[i])}</td><td class="n">${cop(a*P.tarifa*P.mix[i]/100)}</td></tr>`).join('')+`<tr class="tot"><td>Prima media</td><td class="n"></td><td class="n">${pc(ms)}</td><td class="n">${cop(R.pm)}</td></tr></tbody>`;
+ $('tPay').innerHTML=`<thead><tr><th>Forma de pago</th><th class="n">El cliente paga</th><th class="n">Comisión (${pc(P.comm,0)})</th><th class="n">Cuándo entra la comisión</th></tr></thead><tbody><tr><td>Mensual</td><td class="n">${cop(R.pm)} al mes</td><td class="n">${cop(R.cm)} al mes</td><td class="n">Cada mes, mientras la póliza siga viva</td></tr><tr><td>Anual (paga ${P.paid}, recibe 12 meses)</td><td class="n">${cop(R.pm*P.paid)} al año</td><td class="n">${cop(R.ann)} por póliza</td><td class="n">Toda al vender; se devuelve si cancela en el año</td></tr></tbody>`;
+ const cM=cohort(R,'M'),cA=cohort(R,'A');$('tCohM').innerHTML=cM.h;$('tCohA').innerHTML=cA.h;
+ $('cohNote').innerHTML=`<b>Cómo leerlas:</b> la diagonal es lo que se vende cada mes; hacia la derecha, lo que sobrevive. En pago mensual se vendieron ${n0(cM.tV)} pólizas y quedan ${n0(cM.tA)} activas: dejan ${mm(cM.t1)} en el año, y lo vendido tarde alcanza a cobrar pocos meses. En pago anual se vendieron ${n0(cA.tV)}: su comisión entra completa al vender (${mm(cA.t1)}) y se devuelve la de las que cancelan en el año (−${mm(cA.t2)}). Neto anual: ${mm(cA.t3)}. Vida en el año: <b>${mm(Math.round(cM.t1)+Math.round(cA.t3))}</b>.`;
+ const Hd=['Mes','Ventas','Mensuales activas','Anuales activas','Negocio actual','Vida mensual','Vida anual neta','Total del mes','Acumulado'];
+ $('tMonths').innerHTML=`<thead><tr>${Hd.map((x,i)=>`<th class="${i?'n':''}">${x}${i>3?' ($ MM)':''}</th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr style="${r.m===12?'background:var(--lav);color:var(--lavink);font-weight:700':''}"><td>${r.m}</td><td class="n">${n0(r.v)}</td><td class="n">${n0(r.stm)}</td><td class="n">${n0(r.sta)}</td><td class="n">${n0(r.biz)}</td><td class="n">${n0(r.vm)}</td><td class="n">${n0(r.va)}</td><td class="n">${n0(r.tot)}</td><td class="n">${n0(r.acc)}</td></tr>`).join('')+'</tbody>';
+ drawWF(R);drawCurve(R)}
+document.querySelector('aside').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const v=parseFloat(t.value);if(isNaN(v))return;if(t.dataset.i!=null)P[t.dataset.k][+t.dataset.i]=v;else P[t.dataset.k]=v;render()});
+$('reset').addEventListener('click',()=>{P=JSON.parse(JSON.stringify(D));document.querySelectorAll('aside input').forEach(i=>{const k=i.dataset.k;i.value=i.dataset.i!=null?D[k][+i.dataset.i]:D[k]});render()});
+const ro=new ResizeObserver(()=>{drawWF(lastR);drawCurve(lastR)});ro.observe($('wfWrap'));ro.observe($('figWrap'));
+render();
+}
+</script>
+</body>
+</html>
