@@ -116,6 +116,9 @@ footer{color:var(--mut);font-size:13px;padding-top:18px;border-top:1px solid var
   <div class="scroll"><table class="coh" id="tCohM"></table></div>
   <h3 class="sub">Pago anual</h3>
   <div class="scroll"><table class="coh" id="tCohA"></table></div>
+  <h3 class="sub">Resumen mes a mes · las dos formas de pago</h3>
+  <p class="hint">Pólizas vendidas cada mes, pólizas activas al cierre del mes y comisión de vida que entra ese mes.</p>
+  <div class="scroll"><table class="coh" id="tSum"></table></div>
   <div class="note" id="cohNote"></div>
 </section>
 
@@ -226,6 +229,12 @@ function render(){const R=run(P),rows=R.rows,r12=rows[11],ms=P.mix.reduce((a,b)=
  $('tPay').innerHTML=`<thead><tr><th>Forma de pago</th><th class="n">El cliente paga</th><th class="n">Comisión (${pc(P.comm,0)})</th><th class="n">Cuándo entra la comisión</th></tr></thead><tbody><tr><td>Mensual</td><td class="n">${cop(R.pm)} al mes</td><td class="n">${cop(R.cm)} al mes</td><td class="n">Cada mes, mientras la póliza siga viva</td></tr><tr><td>Anual (paga ${P.paid}, recibe 12 meses)</td><td class="n">${cop(R.pm*P.paid)} al año</td><td class="n">${cop(R.ann)} por póliza</td><td class="n">Toda al vender; se devuelve si cancela en el año</td></tr></tbody>`;
  const cM=cohort(R,'M'),cA=cohort(R,'A');$('tCohM').innerHTML=cM.h;$('tCohA').innerHTML=cA.h;
  $('cohNote').innerHTML=`<b>Cómo leerlas:</b> la diagonal es lo que se vende cada mes; hacia la derecha, lo que sobrevive. En pago mensual se vendieron ${n0(cM.tV)} pólizas y quedan ${n0(cM.tA)} activas: dejan ${mm(cM.t1)} en el año, y lo vendido tarde alcanza a cobrar pocos meses. En pago anual se vendieron ${n0(cA.tV)}: su comisión entra completa al vender (${mm(cA.t1)}) y se devuelve la de las que cancelan en el año (−${mm(cA.t2)}). Neto anual: ${mm(cA.t3)}. Vida en el año: <b>${mm(Math.round(cM.t1)+Math.round(cA.t3))}</b>.`;
+ {const pre=r=>r.v<0.5&&r.m<P.start;let cCm=0,cCa=0;const acu=rows.map(r=>{cCm+=r.vm;cCa+=r.va;return Math.round(cCm)+Math.round(cCa)});
+  const tS=k=>rows.reduce((s,r)=>s+r[k],0),L=[
+   ['Vendidas · pago mensual',r=>n0(r.vM),n0(tS('vM')),0],['Vendidas · pago anual',r=>n0(r.vA),n0(tS('vA')),0],['Vendidas · total',r=>n0(r.v),n0(tS('v')),1],
+   ['Activas al cierre del mes',r=>n0(r.stm+r.sta),n0(r12.stm+r12.sta),0],
+   ['Comisión · pago mensual ($ MM)',r=>n0(r.vm),n0(tS('vm')),0],['Comisión · pago anual neta ($ MM)',r=>n0(r.va),n0(tS('va')),0],['Comisión de vida del mes ($ MM)',r=>n0(r.vm+r.va),n0(Math.round(tS('vm'))+Math.round(tS('va'))),1],['Comisión acumulada ($ MM)',(r,i)=>n0(acu[i]),'',0]];
+  $('tSum').innerHTML=`<thead><tr><th></th>${rows.map(r=>`<th class="n">M${r.m}</th>`).join('')}<th class="n">Total año 1</th></tr></thead><tbody>`+L.map(([lb,f,t,b],j)=>`<tr${j===3||j===4?' style="border-top:2px solid var(--line)"':''}><td style="white-space:nowrap${b?';font-weight:700':''}">${lb}</td>${rows.map((r,i)=>pre(r)?`<td class="c z">·</td>`:`<td class="c"${b?' style="font-weight:700"':''}>${f(r,i)}</td>`).join('')}<td class="c" style="background:var(--lav);color:var(--lavink);font-weight:700">${t}</td></tr>`).join('')+'</tbody>'}
  const Hd=['Mes','Ventas','Mensuales activas','Anuales activas','Negocio actual','Vida mensual','Vida anual neta','Total del mes','Acumulado'];
  $('tMonths').innerHTML=`<thead><tr>${Hd.map((x,i)=>`<th class="${i?'n':''}">${x}${i>3?' ($ MM)':''}</th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr style="${r.m===12?'background:var(--lav);color:var(--lavink);font-weight:700':''}"><td>${r.m}</td><td class="n">${n0(r.v)}</td><td class="n">${n0(r.stm)}</td><td class="n">${n0(r.sta)}</td><td class="n">${n0(r.biz)}</td><td class="n">${n0(r.vm)}</td><td class="n">${n0(r.va)}</td><td class="n">${n0(r.tot)}</td><td class="n">${n0(r.acc)}</td></tr>`).join('')+'</tbody>';
  drawWF(R);drawCurve(R)}
