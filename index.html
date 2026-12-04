@@ -69,6 +69,9 @@ footer{color:var(--mut);font-size:13px;padding-top:18px;border-top:1px solid var
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-top:1px solid var(--line);order:2}main{order:1}}
 @media(max-width:600px){table{font-size:13px}.fig{min-height:300px}.fr{grid-template-columns:1fr;gap:4px}.fb{font-size:18px;height:44px}.split{grid-template-columns:1fr}}
+.rin{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px;background:var(--card);border-radius:16px;padding:12px 16px}
+.rin .btn{grid-column:1/-1;width:auto;justify-self:start;padding:0 16px}
+@media(max-width:700px){#ret .kpis{grid-template-columns:1fr 1fr!important}.rin{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -137,6 +140,35 @@ footer{color:var(--mut);font-size:13px;padding-top:18px;border-top:1px solid var
     <li><b>Pago anual:</b> el cliente paga 11 meses y recibe 12. La comisión se reconoce al vender y se devuelve completa si cancela dentro del año. Cancela menos que el pago mensual (20% frente a 33% en el primer año).</li>
     <li><b>Tarifa:</b> 0,042233333% del valor asegurado al mes (~$422 por millón). De referencia e ilustrativa: se cotiza con SBS.</li>
     <li><b>Fuera del modelo:</b> la R2 (oferta según las compras en Rappi y valor asegurado personalizable), los clientes nuevos y la renovación del año 2.</li>
+  </ul>
+</section>
+<section class="band" id="ret">
+  <div class="tag">Rentabilidad del beneficio · para RappiPay</div>
+  <h2 id="rTitle">—</h2>
+  <p class="lead" id="rLead"></p>
+  <div class="rin" id="rIn"></div>
+  <div class="kpis" style="margin-top:16px">
+    <div class="k acc"><span class="lb">Costo del +1% en el año 1</span><b id="rK1">—</b><span class="sb" id="rK1s"></span></div>
+    <div class="k"><span class="lb">Comisión de vida después del +1%</span><b id="rK2">—</b><span class="sb" id="rK2s"></span></div>
+    <div class="k"><span class="lb">Por cada $1 que cuesta el +1%</span><b id="rK3">—</b><span class="sb" id="rK3s"></span></div>
+    <div class="k"><span class="lb">Saldo hasta el que se paga solo</span><b id="rK4">—</b><span class="sb" id="rK4s"></span></div>
+  </div>
+  <h3 class="sub">Un asegurado en un año</h3>
+  <p class="lead" id="rUnitLead" style="margin-bottom:8px"></p>
+  <div class="scroll"><table id="rUnit" style="min-width:640px"></table></div>
+  <h3 class="sub">Resultado por asegurado según cuánto ahorra</h3>
+  <div class="fig" id="rFigWrap" style="min-height:320px"><svg id="rChart" role="img" aria-label="Resultado neto por asegurado según su saldo ahorrado"></svg></div>
+  <div class="legend"><span><i style="background:var(--acc)"></i>Resultado neto por asegurado al año (prima media)</span><span><i style="background:var(--bad)"></i>Zona en que el +1% cuesta más de lo que deja</span></div>
+  <div class="scroll"><table id="rSens" style="min-width:640px;margin-top:14px"></table></div>
+  <h3 class="sub">Por valor asegurado</h3>
+  <div class="scroll"><table id="rPlan" style="min-width:640px"></table></div>
+  <div class="note" id="rNote"></div>
+  <ul class="src">
+    <li><b>Cómo se calcula, por asegurado y al año:</b> comisión de la póliza (prima × 12 × comisión) − costo del +1% (saldo con beneficio × 1%) + margen del ahorro adicional (saldo × ahorro adicional × margen neto). Saldo de equilibrio = comisión ÷ (1% − ahorro adicional × margen neto).</li>
+    <li><b>Año 1:</b> el costo se calcula sobre las pólizas activas de cada mes del modelo de arriba (el +1% solo lo recibe quien tiene la póliza activa) y se compara con la comisión de vida del año 1. No cambia las comisiones del caso de negocio: el +1% es un costo del negocio de ahorro, no de Seguros.</li>
+    <li><b>Saldo medio de referencia:</b> RappiPay capta ~$450.000 MM, ~25% en Bóvedas y ~50% en Bolsillos (Valora Analitik, 2026); ahorro de personas naturales $331.134 MM a mar-2026 (estados financieros de RappiPay). Entre ~350.000 clientes que ahorran, el saldo medio es de ~$1,3 MM. El supuesto base ($5 MM) es casi 4 veces ese valor, a propósito conservador.</li>
+    <li><b>Supuestos:</b> ahorro adicional del asegurado y margen neto del ahorro (lo que rinde la plata colocada o invertida menos lo que se le paga al ahorrador, después de encaje y riesgo). Se calibran con las primeras cosechas frente a un grupo comparable sin seguro.</li>
+    <li><b>Fuera del cálculo:</b> costo de la asistencia de salud (va dentro de la prima, se cotiza con SBS), costos de operación y el efecto del +1% en la permanencia del ahorro y del seguro.</li>
   </ul>
 </section>
 <footer>Seguro de vida que rinde · Modelo de negocio · Diciembre de 2026. Las cifras se recalculan en tu navegador con los supuestos del panel; los datos del caso son ficticios.</footer>
@@ -241,6 +273,51 @@ function render(){const R=run(P),rows=R.rows,r12=rows[11],ms=P.mix.reduce((a,b)=
 document.querySelector('aside').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const v=parseFloat(t.value);if(isNaN(v))return;if(t.dataset.i!=null)P[t.dataset.k][+t.dataset.i]=v;else P[t.dataset.k]=v;render()});
 $('reset').addEventListener('click',()=>{P=JSON.parse(JSON.stringify(D));document.querySelectorAll('aside input').forEach(i=>{const k=i.dataset.k;i.value=i.dataset.i!=null?D[k][+i.dataset.i]:D[k]});render()});
 const ro=new ResizeObserver(()=>{drawWF(lastR);drawCurve(lastR)});ro.observe($('wfWrap'));ro.observe($('figWrap'));
+/* ===== Rentabilidad del +1% (sección inferior; no cambia el modelo de comisiones) ===== */
+const Q0={saldo:5,g:11,s:3,tope:0,pp:1};let Q=JSON.parse(JSON.stringify(Q0));
+const QF=[['saldo','Saldo ahorrado promedio del asegurado','$MM','Bolsillos + Bóvedas'],['pp','Beneficio sobre el ahorro','pp','puntos extra al año'],['g','Ahorro adicional del asegurado','%','frente a un cliente similar sin seguro'],['s','Margen neto del ahorro adicional','pp','después de encaje y riesgo'],['tope','Tope de saldo con +1%','$MM','0 = sin tope']];
+$('rIn').innerHTML=QF.map(([k,l,u,h])=>`<div class="f"><label for="q_${k}">${l}<span class="hint" style="display:block;margin:0">${h}</span></label><div class="u"><input type="number" id="q_${k}" data-q="${k}" value="${Q[k]}" step="any" inputmode="decimal"><em>${u}</em></div></div>`).join('')+`<button class="btn" id="rReset" style="margin-top:6px">Volver a los supuestos base de esta sección</button>`;
+const mmd=v=>'$'+new Intl.NumberFormat('es-CO',{maximumFractionDigits:v<10?1:0}).format(v)+' MM';
+function unit(pmMes,sal){const com=pmMes*12*P.comm/100,cap=Q.tope>0?Math.min(sal,Q.tope*1e6):sal,cost=cap*Q.pp/100,marg=sal*Q.g/100*Q.s/100,net=com-cost+marg;
+ const den=Q.pp/100-Q.g/100*Q.s/100;let be=den>0?com/den:Infinity;if(Q.tope>0&&be>Q.tope*1e6)be=Infinity;return {com,cost,marg,net,roi:cost>0?(com+marg)/cost:Infinity,be}}
+const beTxt=b=>isFinite(b)?mmd(b/1e6):'Siempre';
+function ret(R){if(!R)return;const sal=Q.saldo*1e6,u=unit(R.pm,sal);
+ const pmo=R.rows.reduce((s,r)=>s+r.stm+r.sta,0),cap=Q.tope>0?Math.min(sal,Q.tope*1e6):sal;
+ const costY=pmo*cap*Q.pp/100/12/1e6,margY=pmo*sal*Q.g/100*Q.s/100/12/1e6,vida=Math.round(S(R,'vm'))+Math.round(S(R,'va')),share=vida>0?costY/vida*100:0,r12=R.rows[11],dep=(r12.stm+r12.sta)*sal*Q.g/100/1e6;
+ $('rTitle').textContent=isFinite(u.be)?`El +1% cuesta ${pc(share,0)} de la comisión de vida y se paga solo con saldos de hasta ~${mmd(u.be/1e6)}`:`El +1% cuesta ${pc(share,0)} de la comisión de vida y, ${Q.tope>0?`con tope de ${mmd(Q.tope)}, `:''}se paga solo con cualquier saldo`;
+ $('rLead').textContent=`RappiPay paga el +1% sobre el ahorro de quien tiene el seguro. Aquí se compara con lo que deja ese cliente: la comisión de su póliza y el margen del ahorro adicional. Prima media ${cop(R.pm)} al mes; comisión ${pc(P.comm,0)}. Las cifras se recalculan con el panel de la izquierda y con estos supuestos.`;
+ $('rK1').textContent=mmd(costY);$('rK1s').textContent=`Sobre ~${n0(pmo)} meses-póliza activos y ${mmd(Q.saldo)} de saldo promedio`;
+ $('rK2').textContent=mmd(vida-costY+margY);$('rK2s').textContent=`Comisión de vida ${mm(vida)} − costo ${mmd(costY)} + margen del ahorro adicional ${mmd(margY)}`;
+ $('rK3').textContent=isFinite(u.roi)?'$'+new Intl.NumberFormat('es-CO',{maximumFractionDigits:1}).format(u.roi):'—';$('rK3s').textContent=`entran por comisión y margen del ahorro en un asegurado promedio`;
+ $('rK4').textContent=beTxt(u.be);$('rK4s').textContent=isFinite(u.be)?`Por encima de ese saldo, el +1% cuesta más de lo que deja ese cliente`:`Con estos supuestos, ningún saldo da pérdida`;
+ $('rUnitLead').textContent=`Asegurado con la prima media y ${mmd(Q.saldo)} ahorrados${Q.tope>0?`, con tope de ${mmd(Q.tope)}`:''}.`;
+ $('rUnit').innerHTML=`<thead><tr><th>Concepto</th><th class="n">Al año</th><th>De dónde sale</th></tr></thead><tbody>
+ <tr><td>Comisión de la póliza</td><td class="n">${cop(u.com)}</td><td>${cop(R.pm)} × 12 × ${pc(P.comm,0)}</td></tr>
+ <tr><td>Costo del +1%</td><td class="n">−${cop(u.cost)}</td><td>${mmd(Math.min(Q.saldo,Q.tope>0?Q.tope:Q.saldo))} × ${pc(Q.pp,1)}</td></tr>
+ <tr><td>Margen del ahorro adicional</td><td class="n">+${cop(u.marg)}</td><td>${mmd(Q.saldo)} × ${pc(Q.g,1)} más ahorro × ${pc(Q.s,1)} de margen</td></tr>
+ <tr class="tot"><td>Resultado neto para RappiPay</td><td class="n" style="color:${u.net<0?'var(--bad)':'inherit'}">${u.net<0?'−':''}${cop(Math.abs(u.net))}</td><td>Ahorro adicional captado al mes 12 en toda la cartera: ${mmd(dep)}</td></tr></tbody>`;
+ const pts=[...new Set([1,Q.saldo,10,20,30,50].map(v=>Math.round(v*10)/10))].sort((a,b)=>a-b);
+ $('rSens').innerHTML=`<thead><tr><th>Saldo ahorrado</th><th class="n">Comisión</th><th class="n">Costo del +1%</th><th class="n">Margen ahorro adicional</th><th class="n">Resultado neto</th><th class="n">Por cada $1 del +1%</th></tr></thead><tbody>`+pts.map(v=>{const x=unit(R.pm,v*1e6),hl=Math.abs(v-Q.saldo)<0.05;return `<tr style="${hl?'background:var(--lav);color:var(--lavink);font-weight:700':''}"><td>${mmd(v)}${hl?' · supuesto':''}</td><td class="n">${cop(x.com)}</td><td class="n">−${cop(x.cost)}</td><td class="n">+${cop(x.marg)}</td><td class="n" style="${x.net<0&&!hl?'color:var(--bad)':''}">${x.net<0?'−':''}${cop(Math.abs(x.net))}</td><td class="n">${isFinite(x.roi)?'$'+new Intl.NumberFormat('es-CO',{maximumFractionDigits:1}).format(x.roi):'—'}</td></tr>`}).join('')+'</tbody>';
+ $('rPlan').innerHTML=`<thead><tr><th>Valor asegurado</th><th class="n">Prima al mes</th><th class="n">Comisión al año</th><th class="n">Costo del +1% (${mmd(Q.saldo)})</th><th class="n">Resultado neto</th><th class="n">Se paga solo hasta</th></tr></thead><tbody>`+P.amt.map(a=>{const pm=a*P.tarifa,x=unit(pm,sal);return `<tr><td>$${a} MM</td><td class="n">${cop(pm)}</td><td class="n">${cop(x.com)}</td><td class="n">−${cop(x.cost)}</td><td class="n" style="${x.net<0?'color:var(--bad)':''}">${x.net<0?'−':''}${cop(Math.abs(x.net))}</td><td class="n">${beTxt(x.be)}</td></tr>`}).join('')+`<tr class="tot"><td>Prima media</td><td class="n">${cop(R.pm)}</td><td class="n">${cop(u.com)}</td><td class="n">−${cop(u.cost)}</td><td class="n">${u.net<0?'−':''}${cop(Math.abs(u.net))}</td><td class="n">${beTxt(u.be)}</td></tr></tbody>`;
+ const lo=unit(P.amt[0]*P.tarifa,sal);
+ $('rNote').innerHTML=`<b>Cómo leerlo:</b> el +1% lo paga sobre todo la comisión de la póliza; el ahorro adicional es un extra, no la base. Con ${mmd(Q.saldo)} ahorrados, cada asegurado deja ${cop(u.net)} netos al año, y en el año 1 el beneficio consume ${pc(share,0)} de la comisión de vida. El riesgo está en los saldos altos con pólizas pequeñas: en el plan de $${P.amt[0]} MM el +1% se paga solo hasta ${beTxt(lo.be)}. Si Finanzas lo pide, el control es un tope de saldo (campo "Tope de saldo con +1%"), sin cambiar el mensaje al cliente.`;
+ drawRet(R)}
+function drawRet(R){const s=$('rChart');if(!s||!R)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const nar=W<520,L=nar?46:64,Rr=14,T=20,B=34;
+ const u0=unit(R.pm,Q.saldo*1e6),xmax=Math.max(50,isFinite(u0.be)?Math.ceil(u0.be/1e6*1.3/10)*10:50,Q.saldo*1.3);
+ const N=60,pts=[];for(let i=0;i<=N;i++){const v=xmax*i/N;pts.push([v,unit(R.pm,v*1e6).net/1e3])}
+ const ys=pts.map(p=>p[1]),ymax=Math.max(...ys,0)*1.15||100,ymin=Math.min(...ys,0)*1.15;const x=v=>L+v/xmax*(W-L-Rr),y=v=>T+(ymax-v)/(ymax-ymin||1)*(H-T-B);
+ let o='';const st=Math.pow(10,Math.floor(Math.log10((ymax-ymin)/4||1)));const step=[1,2,5,10].map(k=>k*st).find(k=>(ymax-ymin)/k<=6)||st*10;
+ for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step)o+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${n0(v)}k</text>`;
+ const xs=xmax<=60?10:20;for(let v=0;v<=xmax;v+=xs)o+=`<text x="${x(v)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mut)">$${v} MM</text>`;
+ o+=`<line x1="${L}" x2="${W-Rr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(isFinite(u0.be)&&u0.be/1e6<xmax){const bx=x(u0.be/1e6);o+=`<rect x="${bx}" y="${y(0)}" width="${W-Rr-bx}" height="${Math.max(H-B-y(0),0)}" fill="var(--bad)" opacity=".08"/><line x1="${bx}" x2="${bx}" y1="${T}" y2="${H-B}" stroke="var(--bad)" stroke-dasharray="4 4"/><text x="${bx>W*.6?bx-6:bx+6}" text-anchor="${bx>W*.6?'end':'start'}" y="${T+12}" font-size="13" font-weight="700" fill="var(--bad)">Equilibrio ~${mmd(u0.be/1e6)}</text>`}
+ let d='';pts.forEach((p,i)=>d+=(i?'L':'M')+x(p[0])+','+y(p[1]));o+=`<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+ const sx=x(Q.saldo),sy=y(u0.net/1e3);o+=`<circle cx="${sx}" cy="${sy}" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/><text x="${sx+10}" y="${sy-10}" font-size="13" font-weight="700" fill="var(--ink)">Supuesto ${mmd(Q.saldo)}: ${cop(u0.net)}</text>`;
+ o+=`<text x="${L}" y="${T-6}" font-size="12" fill="var(--mut)">Miles de $ por asegurado al año</text>`;s.innerHTML=o}
+$('ret').addEventListener('input',e=>{const t=e.target;if(!t.dataset.q)return;const v=parseFloat(t.value);if(isNaN(v))return;Q[t.dataset.q]=v;ret(lastR)});
+$('rReset').addEventListener('click',()=>{Q=JSON.parse(JSON.stringify(Q0));document.querySelectorAll('#rIn input').forEach(i=>i.value=Q0[i.dataset.q]);ret(lastR)});
+{const _r=render;render=function(){_r();ret(lastR)}}
+new ResizeObserver(()=>drawRet(lastR)).observe($('rFigWrap'));
 render();
 }
 </script>
